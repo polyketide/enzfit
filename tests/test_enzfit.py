@@ -80,11 +80,15 @@ def test_assay_and_statistics_helpers():
 
 
 def test_svg_generation(tmp_path: Path):
+    import xml.etree.ElementTree as ET
+
     a = _synth(1090.0, 1.0, [25.0, 50.0, 100.0, 150.0, 200.0, 300.0, 400.0, 540.0], 0.04, seed=1, batch="batch1")
     b = _synth(1090.0, 1.7, [62.5, 125.0, 187.5, 250.0, 500.0, 1000.0, 1500.0, 2000.0], 0.04, seed=2, batch="batch2")
     res = fit_mm(a + b)
     out = write_mm_svg(a + b, res, tmp_path / "mm.svg")
-    assert out.is_file() and "<svg" in out.read_text(encoding="utf-8")
+    txt = out.read_text(encoding="utf-8")
+    assert out.is_file() and "<svg" in txt
+    ET.fromstring(txt)
 
 
 def test_biophysics_nine_sensors_pure_stdlib():

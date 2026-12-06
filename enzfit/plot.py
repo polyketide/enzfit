@@ -8,6 +8,10 @@ from typing import Any
 from .mm import ssr_at_km
 
 
+def _esc(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def render_mm_svg(pts: list[dict[str, Any]], res: dict[str, Any], *, title: str = "Joint Michaelis-Menten Fit & Profile-SSR 95% CI") -> str:
     """Render a standalone SVG showing (A) multi-batch saturation curves and (B) asymmetric profile-SSR CI."""
     if not res.get("identified"):
@@ -25,7 +29,7 @@ def render_mm_svg(pts: list[dict[str, Any]], res: dict[str, Any], *, title: str 
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
         f'font-family="Helvetica, Arial, sans-serif" font-size="11.5">',
         f'<rect width="{w}" height="{h}" fill="#ffffff"/>',
-        f'<text x="22" y="26" font-size="14.5" font-weight="bold" fill="#1f2937">{title}</text>',
+        f'<text x="22" y="26" font-size="14.5" font-weight="bold" fill="#1f2937">{_esc(title)}</text>',
     ]
 
     # --- Panel A: v vs [S] (x: 58..395, y: 62..278)
