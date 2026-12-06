@@ -5,18 +5,27 @@ import ast
 from pathlib import Path
 
 from enzfit import (
+    afm_wlc,
     benjamini_hochberg,
     calibration_fit,
+    csp_interface,
     enantiomeric_excess,
     fit_mm,
+    fret_distance,
     grubbs_outlier,
+    hdx_protection,
+    itc_consistency,
     kinetics_consistency,
     lod_loq,
     mass_balance,
+    mst_kd,
     power_ttest,
+    proximity_enrichment,
     replicate_stats,
     sample_size_ttest,
+    spr_kinetics,
     welch_t_test,
+    xlms_satisfaction,
 )
 from enzfit.mm import _synth, mm_selftest
 from enzfit.plot import write_mm_svg
@@ -76,3 +85,68 @@ def test_svg_generation(tmp_path: Path):
     res = fit_mm(a + b)
     out = write_mm_svg(a + b, res, tmp_path / "mm.svg")
     assert out.is_file() and "<svg" in out.read_text(encoding="utf-8")
+
+
+def test_biophysics_nine_sensors_pure_stdlib():
+    # 1. MST Kd via exact 1-D variable projection (saturated vs unsaturated warning)
+    concs = [0.5, 2.0, 8.0, 25.0, 80.0, 250.0, 800.0]
+    true_kd = 20.0
+    resps = [100.0 - 45.0 * (c / (true_kd + c)) for c in concs]
+    m_sat = mst_kd(concs, resps)
+    assert m_sat["ok"] and abs(m_sat["kd"] - true_kd) < 1e-6 and m_sat["flags"] == []
+
+    m_unsat = mst_kd(concs[:4], resps[:4])
+    assert m_unsat["ok"] and any("10*Kd" in f for f in m_unsat["flags"])
+
+    # 2. SPR kinetics + steady-state cross-check
+    concs_m = [1e-8, 3e-8, 1e-7, 3e-7, 1e-6, 3e-6]
+    reqs_consistent = [120.0 * (c / (1e-7 + c)) for c in concs_m]
+    spr_ok = spr_kinetics(1e5, 1e-2, req=reqs_consistent, conc=concs_m)
+    assert spr_ok["ok"] and spr_ok["flags"] == []
+
+    reqs_bad = [120.0 * (c / (2e-6 + c)) for c in concs_m]
+    spr_bad = spr_kinetics(1e5, 1e-2, req=reqs_bad, conc=concs_m)
+    assert any("disagree >3x" in f for f in spr_bad["flags"])
+
+    # 3. ITC thermodynamic consistency (Kd = 1 uM -> dG ~ -8.186 kcal/mol at 298.15 K)
+    itc_ok = itc_consistency(1e-6, dH_kcal=-10.0, dS_cal=-6.08, temp_K=298.15, n=0.98)
+    assert itc_ok["ok"] and itc_ok["binding_mode"] == "enthalpy-driven"
+    itc_bad = itc_consistency(1e-6, dH_kcal=-4.0, dS_cal=-6.08, temp_K=298.15)
+    assert not itc_bad["ok"]
+
+    # 4. NMR CSP interface
+    csp = csp_interface([
+        {"residue": "G12", "d_h": 0.01, "d_n": 0.05},
+        {"residue": "A13", "d_h": 0.02, "d_n": 0.08},
+        {"residue": "V14", "d_h": 0.01, "d_n": 0.04},
+        {"residue": "R45", "d_h": 0.28, "d_n": 1.40},
+    ])
+    assert csp["ok"] and csp["interface_residues"][0]["residue"] == "R45"
+
+    # 5. HDX-MS protection
+    hdx = hdx_protection([
+        {"peptide": "10-22", "uptake_apo": 4.2, "uptake_complex": 2.9},
+        {"peptide": "50-62", "uptake_apo": 3.1, "uptake_complex": 3.0},
+    ])
+    assert hdx["ok"] and len(hdx["protected"]) == 1 and hdx["protected"][0]["peptide"] == "10-22"
+
+    # 6. XL-MS distance satisfaction
+    xl = xlms_satisfaction([
+        {"pair": "K15-K88", "ca_distance_A": 22.4},
+        {"pair": "K42-K190", "ca_distance_A": 38.5},
+    ])
+    assert xl["ok"] and xl["fraction_satisfied"] == 0.5 and len(xl["violations"]) == 1
+
+    # 7. FRET distance (E=0.5 -> r == R0)
+    fr = fret_distance(54.0, efficiency=0.5)
+    assert fr["ok"] and fr["distance_A"] == 54.0
+    assert not fret_distance(54.0, efficiency=0.97)["ok"]
+
+    # 8. AFM Marko-Siggia WLC inversion
+    wlc = afm_wlc(force_pN=80.0, extension_nm=25.0, persistence_nm=0.4)
+    assert wlc["ok"] and 28.0 < wlc["contour_length_nm"] < 36.0
+
+    # 9. Proximity proteomics enrichment + control gate
+    rows = [{"protein": "P1", "log2_ratio": 2.4, "q": 0.004}, {"protein": "P2", "log2_ratio": 0.3, "q": 0.4}]
+    assert proximity_enrichment(rows, has_control=True)["ok"] is True
+    assert proximity_enrichment(rows, has_control=False)["ok"] is False

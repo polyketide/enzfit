@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "enzfit"
-version = "0.1.0"
-description = "Zero-dependency enzyme kinetics fitting (variable-projection joint Michaelis-Menten with profile-SSR intervals) and ICH M10 biochemical assay checks"
+version = "0.2.0"
+description = "Zero-dependency enzyme kinetics fitting, ICH M10 biochemical assay checks, and biophysical interaction sensors"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }

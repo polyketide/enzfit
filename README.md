@@ -34,6 +34,12 @@ refinement, ICH M10 curvature gates, and SVG plotting — executes locally and o
   `enantiomeric_excess`, `lod_loq` (blank scatter $3\sigma/10\sigma$), `replicate_stats` (Student-$t$ CI),
   `welch_t_test`, `benjamini_hochberg` FDR, `grubbs_outlier`, `sample_size_ttest`, and `power_ttest`.
 
+### 3. Biophysical protein-interaction sensors (`enzfit.biophysics`, new in `v0.2.0`)
+Nine deterministic textbook checks implemented in **100% pure Python stdlib** (`math` only):
+- **Affinity & thermodynamics**: `mst_kd` (1:1 isotherm solved via exact 1-D variable projection, flagging non-saturated `[L]_max < 10*Kd` curves), `spr_kinetics` (kinetic $K_d = k_d/k_a$ + residence time $\tau$ + steady-state $R_{\text{eq}}$ cross-check), and `itc_consistency` ($\Delta G(K_d) = RT\ln K_d$ vs $\Delta H - T\Delta S$ check + enthalpy/entropy driving mode).
+- **Structural interface & distance**: `csp_interface` ($^1\text{H}/^{15}\text{N}$ HSQC chemical-shift perturbation $\Delta\delta$), `hdx_protection` (differential HDX-MS $\Delta D$ protection), `xlms_satisfaction` (crosslink $\text{C}_\alpha\text{–C}_\alpha$ span satisfaction), and `fret_distance` (Förster sixth-root distance with $E \in [0.1, 0.9]$ sensitivity gate).
+- **Single-molecule & cellular proximity**: `afm_wlc` (Marko–Siggia worm-like chain contour-length inversion) and `proximity_enrichment` (TurboID / BioID / APEX fold-change + FDR + negative-control gate).
+
 ## Install & verify
 
 ```bash
