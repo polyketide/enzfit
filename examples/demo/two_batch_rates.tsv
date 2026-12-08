@@ -1,0 +1,14 @@
+# Two enzyme purification batches sharing Km ~ 280 uM across a 1.6x Vmax prep factor
+# batch	S_uM	v_uM_s	sd
+prep_A	25	0.082	sd=0.005
+prep_A	50	0.151	sd=0.007
+prep_A	100	0.264	sd=0.010
+prep_A	250	0.471	sd=0.015
+prep_A	500	0.642	sd=0.018
+prep_A	1000	0.785	sd=0.021
+prep_B	50	0.241	sd=0.009
+prep_B	150	0.558	sd=0.016
+prep_B	300	0.831	sd=0.022
+prep_B	600	1.092	sd=0.026
+prep_B	1200	1.298	sd=0.030
+prep_B	2000	1.408	sd=0.032

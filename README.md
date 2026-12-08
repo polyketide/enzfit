@@ -13,6 +13,21 @@ refinement, ICH M10 curvature gates, and SVG plotting — executes locally and o
 
 *Generated offline by `enzfit.plot.write_mm_svg()` on a synthetic two-batch curve sharing $K_m = 1090\ \mu\text{M}$ across a 1.7× batch amplitude factor.*
 
+## Quick Demo (Input → Command → Output)
+
+| Step | Clickable sample file(s) | Format & contents |
+| :--- | :--- | :--- |
+| **Input** | [`examples/demo/two_batch_rates.tsv`](examples/demo/two_batch_rates.tsv) | Two enzyme purification batches (`prep_A`, `prep_B`) across `25–2000 uM` substrate with replicate `sd=` weights |
+| **Runner** | [`examples/demo/run_demo.sh`](examples/demo/run_demo.sh) | Reproducible CLI kinetics fitting script |
+| **Output** | [`examples/demo/two_batch_fit.txt`](examples/demo/two_batch_fit.txt) · [`two_batch_fit.json`](examples/demo/two_batch_fit.json) · [`two_batch_fit.svg`](examples/demo/two_batch_fit.svg) | Variable-projection shared `Km`, asymmetric profile-SSR 95% CI, per-batch `Vmax`, shared-`Km` F-test & dual-panel SVG |
+
+```bash
+enzfit fit examples/demo/two_batch_rates.tsv --svg examples/demo/two_batch_fit.svg
+enzfit fit examples/demo/two_batch_rates.tsv --json > examples/demo/two_batch_fit.json
+```
+
+![enzfit CLI terminal run screenshot](examples/demo/terminal_demo.png)
+
 ## What it does
 
 ### 1. Joint Michaelis–Menten kinetics (`enzfit.mm`)
