@@ -1,6 +1,6 @@
 # enzfit
 
-[![ci](https://github.com/polyketide/enzfit/actions/workflows/ci.yml/badge.svg)](https://github.com/polyketide/enzfit/actions/workflows/ci.yml)
+[![ci](https://github.com/polyketide/enzfit/actions/workflows/ci.yml/badge.svg)](https://github.com/polyketide/enzfit/actions/workflows/ci.yml) [![webapp](https://img.shields.io/badge/Web_App-Live_(Zero--Install_·_EN%2F日本語)-2563eb)](https://polyketide.github.io/enzfit/)
 
 Zero-dependency enzyme kinetics fitting (**variable-projection joint Michaelis–Menten with exact
 profile-SSR 95% confidence intervals**) and **ICH M10 biochemical assay checks**.
@@ -27,6 +27,18 @@ enzfit fit examples/demo/two_batch_rates.tsv --json > examples/demo/two_batch_fi
 ```
 
 ![enzfit CLI terminal run screenshot](examples/demo/terminal_demo.png)
+
+
+### Interactive HTML: Choose Mode A (Browser) or Mode B (CLI `--html`)
+
+- **Mode A (Zero-Install Browser App)**: **[▶ Open Live Web App (`https://polyketide.github.io/enzfit/`)](https://polyketide.github.io/enzfit/)** — runs the unmodified Python stdlib package locally in your browser via WebAssembly (`EN / 日本語` toggle, `0` bytes uploaded to any server, one-click offline `.html` export).
+- **Mode B (Offline Single-File HTML from CLI)**: generate a zero-CDN standalone interactive file ([`examples/demo/two_batch_report.html`](examples/demo/two_batch_report.html)) for local review or automated pipelines:
+
+```bash
+enzfit fit examples/demo/two_batch_rates.tsv --html examples/demo/two_batch_report.html
+```
+
+![enzfit interactive browser web app preview](examples/demo/webapp_preview.png)
 
 ## What it does
 
